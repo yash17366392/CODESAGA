@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSage — AI Code Wisdom</title>
+
+  <!-- =====================
+       GOOGLE FONTS
+  ====================== -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================
+       THEME VARIABLES
+    ===================================================== */
+    :root {
+      --bg: #0e1117;
+      --bg-soft: rgba(255,255,255,0.05);
+      --card: rgba(255,255,255,0.08);
+      --text: #e6edf3;
+      --muted: #9ba3af;
+      --accent: #7c9cff;
+      --accent-2: #9d7cff;
+      --border: rgba(255,255,255,0.15);
+      --green: #2ecc71;
+      --yellow: #f1c40f;
+      --red: #ff5c5c;
+      --orange: #ff9f43;
+      --purple: #a66bff;
+      --radius: 16px;
+      --blur: blur(14px);
+      --transition: 0.35s ease;
+    }
+
+    body.light {
+      --bg: #f6f8fb;
+      --bg-soft: rgba(0,0,0,0.04);
+      --card: rgba(255,255,255,0.7);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(0,0,0,0.1);
+    }
+
+    /* =====================================================
+       GLOBAL STYLES
+    ===================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 1400px;
+      margin: auto;
+      padding-bottom: 80px;
+    }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(124,156,255,0.4);
+    }
+
+    .icon-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-soft);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+    }
+
+    .logo h1 {
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+
+    .tagline {
+      font-size: 13px;
+      font-style: italic;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* =====================================================
+       SECTION LAYOUT
+    ===================================================== */
+    section {
+      margin-top: 40px;
+    }
+
+    .section-title {
+      margin-bottom: 16px;
+      font-size: 20px;
+    }
+
+    /* =====================================================
+       CODE EDITORS
+    ===================================================== */
+    .editors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media(max-width: 900px) {
+      .editors {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editor {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      height: 420px;
+    }
+
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .editor textarea {
+      flex: 1;
+      resize: none;
+      background: #0b0f14;
+      color: #e5e7eb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow: auto;
+    }
+
+    body.light .editor textarea {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    /* =====================================================
+       CODE QUALITY INDEX
+    ===================================================== */
+    .quality {
+      padding: 30px;
+      text-align: center;
+    }
+
+    .progress {
+      height: 14px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 78%;
+      background: linear-gradient(90deg, #f1c40f, #2ecc71);
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    /* =====================================================
+       SUMMARY SECTION
+    ===================================================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    @media(max-width: 1000px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-card {
+      padding: 22px;
+      max-height: 320px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-card h3 {
+      margin-bottom: 10px;
+    }
+
+    .summary-content {
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .error { border-left: 4px solid var(--red); }
+    .ineff { border-left: 4px solid var(--orange); }
+    .secure { border-left: 4px solid var(--purple); }
+
+    /* =====================================================
+       COMPILE PANEL
+    ===================================================== */
+    .compile {
+      padding: 22px;
+    }
+
+    .compile-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    select {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+    }
+
+    .terminal {
+      background: #000;
+      color: #00ff88;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 16px;
+      border-radius: 12px;
+      height: 200px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    .terminal .error {
+      color: #ff5c5c;
+      border: none;
+    }
+
+    /* =====================================================
+       FOOTER
+    ===================================================== */
+    footer {
+      margin-top: 60px;
+      padding: 30px 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
+  <header>
+    <div class="container header-inner">
+      <div class="logo">
+        <h1>CodeSage</h1>
+        <div class="tagline">An AI that gives wisdom to your code.</div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn">🌙</button>
+        <button id="reviewBtn">Review Code</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================== CODE EDITORS ===================== -->
+    <section>
+      <div class="editors">
+
+        <div class="editor glass">
+          <div class="editor-header">
+            <h3>Source Code</h3>
+            <div>
+              <button class="icon-btn" onclick="source.value=''">Clear</button>
+            </div>
+          </div>
+          <textarea id="source">def add(a,b):
+ return a+b
+
+print(add(5,3))</textarea>
+        </div>
+
+        <div class="editor glass">
+          <div class="editor-header">
+            <h3>Optimized Code</h3>
+            <span style="font-size:12px;color:var(--muted)">AI Generated Output</span>
+          </div>
+          <textarea id="optimized" readonly># Optimized code will appear here...</textarea>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== QUALITY INDEX ===================== -->
+    <section class="glass quality">
+      <h2 class="section-title">Code Quality Index</h2>
+      <div style="font-size:34px;font-weight:800">78 / 100</div>
+      <div class="progress"><span></span></div>
+      <div class="badges">
+        <div class="badge">Readability</div>
+        <div class="badge">Performance</div>
+        <div class="badge">Security</div>
+        <div class="badge">Maintainability</div>
+      </div>
+    </section>
+
+    <!-- ===================== SUMMARY ===================== -->
+    <section>
+      <h2 class="section-title">AI Review Summary</h2>
+      <div class="summary-grid">
+
+        <div class="summary-card glass error">
+          <h3>Errors</h3>
+          <div class="summary-content">
+            • Line 2: Indentation not PEP8 compliant<br>
+            • Missing type hints<br>
+            • No input validation
+          </div>
+        </div>
+
+        <div class="summary-card glass ineff">
+          <h3>Inefficiencies</h3>
+          <div class="summary-content">
+            • Function can use direct return expression<br>
+            • Logging recommended instead of print()<br>
+            • No docstring defined
+          </div>
+        </div>
+
+        <div class="summary-card glass secure">
+          <h3>Security Issues</h3>
+          <div class="summary-content">
+            • No major vulnerabilities detected<br>
+            • Add exception handling for production
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== COMPILE ===================== -->
+    <section class="glass compile">
+      <h2 class="section-title">Compile & Run</h2>
+      <div class="compile-controls">
+        <select>
+          <option>Python</option>
+          <option>JavaScript</option>
+        </select>
+        <button onclick="runCode()">▶ Compile</button>
+      </div>
+      <div id="terminal" class="terminal">
+        $ waiting for execution...
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    CodeSage — Autonomous Code Review Agent<br />
+    Hackathon Demo Interface
+  </footer>
+
+  <!-- =====================================================
+       JAVASCRIPT
+  ====================================================== -->
+  <script>
+    const body = document.body;
+    const toggle = document.getElementById('themeToggle');
+    const source = document.getElementById('source');
+    const optimized = document.getElementById('optimized');
+    const terminal = document.getElementById('terminal');
+
+    // Theme persistence
+    if (localStorage.theme === 'light') body.classList.add('light');
+
+    toggle.onclick = () => {
+      body.classList.toggle('light');
+      localStorage.theme = body.classList.contains('light') ? 'light' : 'dark';
+    };
+
+    // Mock AI review
+    document.getElementById('reviewBtn').onclick = () => {
+      optimized.value = "def add(a: int, b: int) -> int:\n    \"\"\"Returns sum of two integers\"\"\"\n    return a + b\n\nprint(add(5, 3))";
+    };
+
+    function runCode() {
+      terminal.innerHTML = `
+$ compiling source code...<br>
+✓ compilation successful<br>
+✓ output generated<br><br>
+8
+      `;
+    }
+  </script>
+
+</body>
+</html>
